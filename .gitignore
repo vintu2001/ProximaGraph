@@ -13,7 +13,8 @@ venv/
 
 data/users.json
 data/interactions.csv
-data/processed/
+data/processed/*
+!data/processed/.gitkeep
 
 models/als_model/
 models/kmeans_model/
