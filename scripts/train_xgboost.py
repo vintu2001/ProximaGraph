@@ -27,7 +27,7 @@ def load_data():
 
 
 def build_als_lookup(als_df: pd.DataFrame) -> dict:
-    return {row["id"]: np.array(row["features"]) for _, row in als_df.iterrows()}
+    return {row["user_id"]: np.array(row["features"]) for _, row in als_df.iterrows()}
 
 
 def build_user_lookup(user_df: pd.DataFrame) -> dict:

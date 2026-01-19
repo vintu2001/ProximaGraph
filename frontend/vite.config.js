@@ -1,16 +1,26 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 
+const apiProxy = {
+  target: 'http://localhost:8000',
+  changeOrigin: true,
+  bypass(req) {
+    if (req.headers.accept && req.headers.accept.includes('text/html')) {
+      return req.url
+    }
+  },
+}
+
 export default defineConfig({
   plugins: [react()],
   server: {
     port: 5173,
     proxy: {
-      '/search': 'http://localhost:8000',
-      '/recommend': 'http://localhost:8000',
-      '/graph': 'http://localhost:8000',
-      '/user-profile': 'http://localhost:8000',
-      '/health': 'http://localhost:8000',
+      '/search': apiProxy,
+      '/recommend': apiProxy,
+      '/graph': apiProxy,
+      '/user-profile': apiProxy,
+      '/health': apiProxy,
     },
   },
 })

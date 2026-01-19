@@ -56,7 +56,6 @@ INDEX_CONFIG = {
             "follower_count": {"type": "integer"},
             "is_verified":    {"type": "boolean"},
             "cluster_id":     {"type": "integer"},
-            "embedding":      {"type": "dense_vector", "dims": 768},
         }
     },
 }
@@ -73,7 +72,11 @@ def get_client() -> Elasticsearch:
 def create_index(es: Elasticsearch) -> None:
     if es.indices.exists(index=INDEX_NAME):
         es.indices.delete(index=INDEX_NAME)
-    es.indices.create(index=INDEX_NAME, body=INDEX_CONFIG)
+    es.indices.create(
+        index=INDEX_NAME,
+        settings=INDEX_CONFIG["settings"],
+        mappings=INDEX_CONFIG["mappings"],
+    )
     print(f"Index '{INDEX_NAME}' created.")
 
 

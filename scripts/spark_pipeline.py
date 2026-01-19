@@ -28,13 +28,25 @@ def load_interactions(spark):
 
 
 def encode_user_ids(df):
-    indexer_1 = StringIndexer(inputCol="user_id_1", outputCol="user_idx_1").fit(df)
-    df = indexer_1.transform(df)
-    indexer_2 = StringIndexer(inputCol="user_id_2", outputCol="user_idx_2").fit(df)
-    df = indexer_2.transform(df)
+    all_ids = (
+        df.select(F.col("user_id_1").alias("user_id"))
+        .union(df.select(F.col("user_id_2").alias("user_id")))
+        .distinct()
+    )
+    indexer = StringIndexer(inputCol="user_id", outputCol="user_idx").fit(all_ids)
+    idx_map = indexer.transform(all_ids)
+
+    df = df.join(
+        idx_map.withColumnRenamed("user_id", "user_id_1").withColumnRenamed("user_idx", "user_idx_1"),
+        on="user_id_1"
+    )
+    df = df.join(
+        idx_map.withColumnRenamed("user_id", "user_id_2").withColumnRenamed("user_idx", "user_idx_2"),
+        on="user_id_2"
+    )
     df = df.withColumn("user_idx_1", F.col("user_idx_1").cast(IntegerType()))
     df = df.withColumn("user_idx_2", F.col("user_idx_2").cast(IntegerType()))
-    return df
+    return df, idx_map
 
 
 def train_als(interactions_df):
@@ -82,12 +94,17 @@ def main():
 
     print("Loading interactions...")
     interactions_df = load_interactions(spark)
-    interactions_df = encode_user_ids(interactions_df)
+    interactions_df, idx_map = encode_user_ids(interactions_df)
 
     print("Training ALS model...")
     als_model = train_als(interactions_df)
-    als_embeddings = als_model.userFactors
-    als_embeddings.write.mode("overwrite").parquet(ALS_EMBEDDINGS_OUT)
+
+    als_factors = als_model.userFactors
+    als_with_uuid = als_factors.join(
+        idx_map.withColumnRenamed("user_idx", "id"),
+        on="id"
+    ).select(F.col("user_id"), F.col("features"))
+    als_with_uuid.write.mode("overwrite").parquet(ALS_EMBEDDINGS_OUT)
     print(f"ALS embeddings saved to {ALS_EMBEDDINGS_OUT}")
 
     print("Loading users and building text features...")

@@ -50,8 +50,9 @@ def get_user_doc(es: Elasticsearch, user_id: str):
 
 
 def get_candidates(es: Elasticsearch, user: dict, size: int = 100) -> list:
-    body = {
-        "query": {
+    res = es.search(
+        index=settings.ELASTIC_INDEX_USERS,
+        query={
             "bool": {
                 "should": [
                     {"terms": {"interests": user.get("interests", [])}},
@@ -59,9 +60,8 @@ def get_candidates(es: Elasticsearch, user: dict, size: int = 100) -> list:
                 ]
             }
         },
-        "size": size,
-    }
-    res = es.search(index=settings.ELASTIC_INDEX_USERS, body=body)
+        size=size,
+    )
     return [h["_source"] for h in res["hits"]["hits"]]
 
 

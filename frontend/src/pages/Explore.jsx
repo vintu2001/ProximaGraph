@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useState, lazy, Suspense } from 'react'
 import { useGraph } from '../hooks/useGraph'
-import NetworkGraph from '../components/NetworkGraph'
+
+const NetworkGraph = lazy(() => import('../components/NetworkGraph'))
 
 export default function Explore() {
   const [userId, setUserId] = useState('')
@@ -49,10 +50,12 @@ export default function Explore() {
 
       <div className="flex-1">
         {graphData ? (
-          <NetworkGraph
-            graphData={graphData}
-            onNodeClick={node => setSubmittedId(node.id)}
-          />
+          <Suspense fallback={<div className="h-full flex items-center justify-center text-slate-500 text-sm">Loading graph...</div>}>
+            <NetworkGraph
+              graphData={graphData}
+              onNodeClick={node => setSubmittedId(node.id)}
+            />
+          </Suspense>
         ) : (
           <div className="h-full flex items-center justify-center text-slate-500 text-sm">
             Enter a user ID to explore their network

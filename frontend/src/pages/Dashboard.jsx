@@ -1,11 +1,12 @@
-import { useState } from 'react'
+import { useState, lazy, Suspense } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import SearchBar from '../components/SearchBar'
 import ProfileCard from '../components/ProfileCard'
 import Sidebar from '../components/Sidebar'
-import NetworkGraph from '../components/NetworkGraph'
 import { useSearch } from '../hooks/useSearch'
 import { getGraph } from '../api/client'
+
+const NetworkGraph = lazy(() => import('../components/NetworkGraph'))
 
 export default function Dashboard() {
   const { query, setQuery, results, isLoading } = useSearch()
@@ -65,10 +66,12 @@ export default function Dashboard() {
 
       <aside className="w-80 border-l border-slate-700">
         {selectedUserId && graphData ? (
-          <NetworkGraph
-            graphData={graphData}
-            onNodeClick={node => setSelectedUserId(node.id)}
-          />
+          <Suspense fallback={<div className="h-full flex items-center justify-center text-slate-500 text-sm">Loading graph...</div>}>
+            <NetworkGraph
+              graphData={graphData}
+              onNodeClick={node => setSelectedUserId(node.id)}
+            />
+          </Suspense>
         ) : (
           <div className="h-full flex items-center justify-center text-sm text-slate-500 p-4 text-center">
             Select a user to view their network

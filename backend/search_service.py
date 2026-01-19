@@ -3,8 +3,9 @@ from config import settings
 
 
 def search_users(es: Elasticsearch, query: str, size: int = 10, from_: int = 0) -> dict:
-    body = {
-        "query": {
+    response = es.search(
+        index=settings.ELASTIC_INDEX_USERS,
+        query={
             "multi_match": {
                 "query": query,
                 "fields": ["name^2", "bio", "location", "interests"],
@@ -12,10 +13,9 @@ def search_users(es: Elasticsearch, query: str, size: int = 10, from_: int = 0) 
                 "fuzziness": "AUTO",
             }
         },
-        "from": from_,
-        "size": size,
-    }
-    response = es.search(index=settings.ELASTIC_INDEX_USERS, body=body)
+        from_=from_,
+        size=size,
+    )
     hits = response["hits"]
     results = [
         {

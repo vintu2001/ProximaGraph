@@ -1,9 +1,11 @@
+import os
 import pandas as pd
 from elasticsearch import Elasticsearch
 
 from config import settings
 
-INTERACTIONS_PATH = "data/interactions.csv"
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+INTERACTIONS_PATH = os.path.join(BASE_DIR, "data", "interactions.csv")
 
 
 def load_interactions() -> pd.DataFrame:
